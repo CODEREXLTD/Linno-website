@@ -32,22 +32,22 @@ const PrivacyContent = () => {
     {
       name: 'LinkedIn',
       icon: '/images/img_icon.svg',
-      href: 'https://www.linkedin.com/company/coderex-ltd/'
+      href: 'https://www.linkedin.com/company/linnoltd/'
     },
     {
       name: 'Facebook',
       icon: '/images/img_vector_indigo_a700_18x18.svg',
-      href: 'https://www.facebook.com/coderexco'
+      href: 'https://www.facebook.com/linnoltd'
     },
     {
       name: 'X',
       icon: '/images/img_vector_indigo_a100.svg',
-      href: 'https://x.com/coderexco'
+      href: 'https://x.com/linnoltd'
     },
     {
-      name: 'Instagram',
-      icon: '/images/img_vector_indigo_200.svg',
-      href: 'https://www.instagram.com/coderexco/'
+      name: 'Youtube',
+      icon: '/images/img_youtube.svg',
+      href: 'https://www.youtube.com/@linnoltd'
     }
   ];
 
