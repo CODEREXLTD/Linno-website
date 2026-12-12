@@ -20,6 +20,8 @@ type Layout = NonNullable<Page['layout']>
 
 const run = async () => {
   const payload = await getPayload({ config })
+  // Seeding should not start dozens of site builds.
+  const context = { skipRebuild: true }
 
   const { totalDocs } = await payload.count({ collection: 'pages' })
   if (totalDocs > 0 && !process.env.SEED_FORCE) {
@@ -81,6 +83,7 @@ const run = async () => {
     const doc = await payload.create({
       collection: 'team',
       overrideAccess: true,
+      context,
       data: {
         name: m.name,
         nickname: m.name === 'Lincoln Islam' ? 'Lincoln' : undefined,
@@ -111,6 +114,7 @@ const run = async () => {
     await payload.create({
       collection: 'products',
       overrideAccess: true,
+      context,
       data: { name, brand, oneLiner, problem, description, url, buttonLabel, order: i + 1 },
     })
   }
@@ -130,6 +134,7 @@ const run = async () => {
     await payload.create({
       collection: 'jobs',
       overrideAccess: true,
+      context,
       data: {
         title: j.title,
         team: j.category,
@@ -149,6 +154,7 @@ const run = async () => {
     payload.create({
       collection: 'pages',
       overrideAccess: true,
+      context,
       data: { title, slug, layout, _status: 'published', meta: { description } },
     })
 
@@ -410,6 +416,7 @@ const run = async () => {
   await payload.updateGlobal({
     slug: 'header',
     overrideAccess: true,
+      context,
     data: {
       logo: img.logo,
       links: [
@@ -425,6 +432,7 @@ const run = async () => {
   await payload.updateGlobal({
     slug: 'footer',
     overrideAccess: true,
+      context,
     data: {
       logo: img.logoDark,
       note: 'thanks for scrolling all the way down',
@@ -459,7 +467,8 @@ const run = async () => {
         },
       ],
       legal: '© 2026 Linno Global Limited. Innovation. Fueled by People.',
-      privacyUrl: '/privacy',
+      // The current privacy policy on linno.io, until it is copied into a page here.
+      privacyUrl: 'https://linno.io/privacy',
       _status: 'published',
     },
   })

@@ -52,3 +52,7 @@ node_modules/
 # OpenNext
 .open-next
 .wrangler
+# Static site build
+/out
+/site-build
+/.build-aside

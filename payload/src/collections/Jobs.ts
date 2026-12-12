@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { rebuildAfterChange, rebuildAfterDelete } from '../utilities/rebuild'
+
 import { isEditor, publishedOrLoggedIn } from '../access'
 
 export const Jobs: CollectionConfig = {
@@ -14,6 +16,7 @@ export const Jobs: CollectionConfig = {
   defaultSort: 'order',
   access: { read: publishedOrLoggedIn, create: isEditor, update: isEditor, delete: isEditor },
   versions: { drafts: { schedulePublish: true } },
+  hooks: { afterChange: [rebuildAfterChange], afterDelete: [rebuildAfterDelete] },
   fields: [
     { name: 'title', type: 'text', required: true },
     {

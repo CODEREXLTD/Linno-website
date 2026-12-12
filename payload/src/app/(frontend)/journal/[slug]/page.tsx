@@ -5,10 +5,16 @@ import { notFound } from 'next/navigation'
 
 import { categoryLabel } from '@/components/blocks/journal'
 import { formatDate, mediaUrl, Photo } from '@/components/ui'
-import { getPost } from '@/lib/data'
+import { getAllSlugs, getPost } from '@/lib/data'
 import type { Team } from '@/payload-types'
 
 type Props = { params: Promise<{ slug: string }> }
+
+export async function generateStaticParams() {
+  const slugs = await getAllSlugs('posts')
+  // A static export needs at least one path; the placeholder renders the 404 page.
+  return (slugs.length ? slugs : ['_']).map((slug) => ({ slug }))
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params

@@ -1,5 +1,6 @@
 import configPromise from '@payload-config'
 import { draftMode } from 'next/headers'
+import { connection } from 'next/server'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
@@ -7,7 +8,30 @@ import type { Footer, Header, Job, Page, Post, Product, Team } from '@/payload-t
 
 export const payloadClient = cache(async () => getPayload({ config: configPromise }))
 
-export const isDraft = async () => (await draftMode()).isEnabled
+/** True when building the public static site (see README). */
+export const isStaticBuild = () => process.env.STATIC_EXPORT === '1'
+
+/**
+ * In the CMS, pages render on every request so editors always see the latest content
+ * and drafts. In the static build there is no request, so nothing here is dynamic.
+ */
+export const isDraft = async () => {
+  if (isStaticBuild()) return false
+  await connection()
+  return (await draftMode()).isEnabled
+}
+
+export const getAllSlugs = async (collection: 'pages' | 'posts'): Promise<string[]> => {
+  const payload = await payloadClient()
+  const res = await payload.find({
+    collection,
+    where: { _status: { equals: 'published' } },
+    limit: 1000,
+    depth: 0,
+    select: { slug: true },
+  })
+  return res.docs.map((d) => d.slug as string).filter(Boolean)
+}
 
 export const getPage = cache(async (slug: string): Promise<Page | null> => {
   const draft = await isDraft()

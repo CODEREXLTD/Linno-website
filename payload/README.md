@@ -1,21 +1,57 @@
-# Linno website on Payload CMS
+# Linno website V3 on Payload CMS
 
-The V3 "photo-led, people-first" design, rebuilt as a real site that the whole team can edit.
-It runs on Cloudflare Workers, stores content in Cloudflare D1 and photos in Cloudflare R2.
+The V3 "photo-led, people-first" design as a real site the whole team can edit.
+It runs entirely on Cloudflare's **free** plan, with GitHub doing the heavy lifting.
 
-This folder is a separate app. The older Next.js site in the repo root is untouched.
+This folder lives only on the `payload-v3-redesign` branch. It doesn't change `master`, the existing site or any other branch, and its workflows only run for this branch.
+
+## How it works
+
+```
+Editors ──► CMS Worker (Payload admin + API)  ──► D1 database, R2 photos
+                 │ press Publish
+                 ▼
+        commits payload/content-version.json on this branch
+                 │ push
+                 ▼
+        GitHub Actions builds the site as static HTML
+                 │
+                 ▼
+Visitors ◄── Site (static files on Cloudflare, free and unlimited)
+```
+
+- **Visitors** only ever load static files, so the public site is fast and can't hit the free plan's CPU limit.
+- **Editors** use Payload at the CMS address. Only the team uses it, so traffic is tiny.
+- **Publishing** updates the live site in about two to three minutes. Several publishes in a row collapse into one build.
+- **Forms** on the static site post to the CMS, and the messages land in the Inbox.
+- **Scheduled publishing** is run every 10 minutes by a small free cron Worker in `cron/`.
+
+GitHub only runs "dispatch" and "schedule" workflows from a repo's default branch. That's why a publish makes a tiny commit on this branch instead: it starts the build without touching `master`.
+
+### Staying on the free plan
+
+| Piece | Free allowance | Our use |
+| --- | --- | --- |
+| Static site | Unlimited static requests | All visitor traffic |
+| CMS Worker | 100,000 requests a day, 10 ms CPU each | Editors only |
+| D1 | 5 GB, 5 million reads a day | Content |
+| R2 | 10 GB, egress free | Photos |
+| Cron Worker | Up to 5 cron triggers | 1 |
+| GitHub Actions | Free for public repos | Builds |
+
+The one thing to watch is the CMS Worker's 10 ms CPU limit. If editors start seeing occasional errors in the admin, the Workers Paid plan ($5 a month) removes it. Nothing else needs to change.
 
 ## What editors can change
 
-Everything on the site comes from the admin at `/admin`.
+Everything on the site comes from the admin at `/admin` on the CMS address.
 
-- **Pages** are built from sections (hero photo, photo wall, founder letter, timeline, team grid, open roles, contact form and more). Add, remove, reorder and edit them.
-- **Journal** posts, **Open roles**, **Team** and **Products** are their own lists. The pages that show them update by themselves.
+- **Pages** are built from sections (hero photo, photo wall, founder letter, timeline, team grid, open roles, contact form, text and more). Add, remove, reorder and edit them.
+- **Journal** posts, **Open roles**, **Team** and **Products** are their own lists. Pages that show them update by themselves.
 - **Menu**, **Footer** and **Site settings** are edited once and used on every page.
 - **Inbox** collects contact-form messages and newsletter signups.
 - Handwritten notes are plain text fields. Wrap words in `*stars*` in headings to highlight them.
 
-Every page and post has drafts, autosave, version history, live preview (phone, tablet and desktop) and scheduled publishing.
+Pages and posts have drafts, autosave, version history, live preview (phone, tablet and desktop) and scheduled publishing. Saving a draft never changes the live site. Only Publish and Unpublish do.
 
 ### Roles
 
@@ -35,59 +71,75 @@ Needs Node 22.23+ and pnpm.
 cd payload
 cp .env.example .env        # then fill in the secrets
 pnpm install
-pnpm payload migrate        # creates the local D1 database
+pnpm payload migrate        # creates the local database
 pnpm seed                   # loads the V3 content and the photos from ../public/images
-pnpm dev                    # http://localhost:3000 and http://localhost:3000/admin
+pnpm dev                    # CMS and preview at http://localhost:3000, admin at /admin
 ```
+
+To try the static site locally, keep `pnpm dev` running and in a second terminal:
+
+```bash
+USE_LOCAL_BINDINGS=1 NEXT_PUBLIC_CMS_URL=http://localhost:3000 pnpm build:site
+cd out && python3 -m http.server 4000    # http://localhost:4000
+```
+
+Add `PUBLIC_SITE_URL=http://localhost:4000` to `.env` so the forms are allowed to post.
 
 `SEED_FORCE=1 pnpm seed` wipes pages, products, team, jobs and photos and loads them again.
 
-## Deploy to Cloudflare
+## Set it up on Cloudflare (one time)
 
-You need a Cloudflare account on the **Workers Paid** plan (the app is bigger than the free plan's size limit).
+Everything below uses the free plan.
 
-1. Sign in: `pnpm wrangler login`
-2. Create the database and bucket:
+1. **Sign in:** `pnpm wrangler login`
+2. **Create the database and photo bucket:**
    ```bash
    pnpm wrangler d1 create linno-website
    pnpm wrangler r2 bucket create linno-website-media
    ```
-   Copy the `database_id` it prints into `wrangler.jsonc`.
-3. Add the secrets to the Worker:
+   Put the printed `database_id` in `wrangler.jsonc`.
+3. **Optional but recommended:** in the Cloudflare dashboard, turn on the bucket's public `r2.dev` address (or connect a domain). Photos then load straight from R2 and don't count against the CMS Worker's requests.
+4. **GitHub token for publishing:** create a fine-grained token with access to this repository only and the permission **Contents: Read and write**.
+5. **Deploy the CMS once by hand**, then add its secrets:
    ```bash
+   pnpm run deploy                                  # migrations + CMS Worker
    pnpm wrangler secret put PAYLOAD_SECRET
    pnpm wrangler secret put PREVIEW_SECRET
    pnpm wrangler secret put CRON_SECRET
+   pnpm wrangler secret put GITHUB_TOKEN
    ```
-   Set `NEXT_PUBLIC_SERVER_URL` (for example `https://linno.io`) in `.env` before building.
-4. Deploy: `pnpm run deploy`. This runs the database migrations, then builds and uploads the Worker.
-5. Load the starting content into the live database once:
+   Then set `PUBLIC_SITE_URL` in `wrangler.jsonc` to the site's address (step 7).
+6. **Load the starting content into the live database:** `NODE_ENV=production pnpm seed`
+7. **Deploy the cron Worker:** set `CMS_URL` in `cron/wrangler.jsonc`, then
    ```bash
-   NODE_ENV=production CLOUDFLARE_ENV= pnpm seed
+   pnpm run deploy:cron
+   pnpm wrangler secret put CRON_SECRET --config cron/wrangler.jsonc
    ```
-6. Open `/admin` on the live site and create the first account.
+8. **Turn on the GitHub workflows** (repo Settings → Secrets and variables → Actions):
+   - Secrets: `CLOUDFLARE_API_TOKEN` (Workers, D1 and R2 edit), `CLOUDFLARE_ACCOUNT_ID`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`
+   - Variables: `LINNO_V3_CMS_URL`, `LINNO_V3_SITE_URL`, optional `LINNO_V3_R2_PUBLIC_URL`, and `LINNO_V3_DEPLOY` = `true`
 
-The build talks to your real D1 and R2, so it needs `CLOUDFLARE_API_TOKEN` when it runs in CI.
-
-### Scheduled publishing
-
-Workers don't run background tasks, so `.github/workflows/payload-scheduled-publish.yml` calls the job queue every 10 minutes.
-Add the `PAYLOAD_SITE_URL` and `PAYLOAD_CRON_SECRET` repository secrets and set the repository variable `PAYLOAD_SCHEDULE_ENABLED` to `true`.
+From then on, code pushed to this branch redeploys the CMS and the site, and every Publish rebuilds the site.
 
 ## Things to know
 
-- Photos are shown at their uploaded size. Image resizing needs `sharp`, which doesn't run on Workers yet, so upload photos around 2000px wide.
-- Contact-form messages land in **Inbox → Messages**. To also get them by email, add an email adapter (for example Resend) to `payload.config.ts`.
+- Photos are shown at their uploaded size. Image resizing needs `sharp`, which doesn't run on Workers, so upload photos around 2000px wide.
+- Contact-form messages land in **Inbox → Messages**. To also get them by email, add an email adapter (for example Resend, which has a free tier) to `payload.config.ts`.
 - The newsletter block saves signups in **Inbox → Subscribers**, or posts to your email tool if you paste its form URL into the block.
+- The footer's privacy link points to the current policy on linno.io until it is copied into a Text page here.
 - Fonts (Sora, Inter, Caveat) load from Google Fonts. Sora is the provisional brand font until the final one is confirmed.
 
 ## Where things live
 
 ```
-src/blocks/          section types editors can add to pages
-src/collections/     pages, posts, team, jobs, products, media, inbox, users
-src/globals/         menu, footer, site settings
-src/components/      the React components that draw each section
-src/app/(frontend)/  the public site and its styles
-src/seed/            starting content
+src/blocks/            section types editors can add to pages
+src/collections/       pages, posts, team, jobs, products, media, inbox, users
+src/globals/           menu, footer, site settings
+src/components/        the React components that draw each section
+src/app/(frontend)/    the public site and its styles
+src/utilities/rebuild  starts a site build after a publish
+scripts/build-site.mjs builds the static public site into ./out
+site.wrangler.jsonc    static site hosting
+cron/                  scheduled-publish cron Worker
+src/seed/              starting content
 ```

@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { rebuildAfterChange, rebuildAfterDelete } from '../utilities/rebuild'
+
 import { isEditor, publishedOrLoggedIn } from '../access'
 import { pageBlocks } from '../blocks'
 import { seoFields, slugField } from '../fields'
@@ -31,6 +33,7 @@ export const Pages: CollectionConfig = {
     },
     maxPerDoc: 30,
   },
+  hooks: { afterChange: [rebuildAfterChange], afterDelete: [rebuildAfterDelete] },
   fields: [
     { name: 'title', type: 'text', required: true },
     slugField('title', 'Use "home" for the homepage. Other pages live at /their-slug.'),

@@ -163,6 +163,27 @@ export interface Page {
   layout?:
     | (
         | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            width?: ('narrow' | 'wide') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
+          }
+        | {
             /**
              * A big, warm photo of real people. Landscape works best.
              */
@@ -990,6 +1011,14 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        text?:
+          | T
+          | {
+              content?: T;
+              width?: T;
+              id?: T;
+              blockName?: T;
+            };
         heroPhoto?:
           | T
           | {

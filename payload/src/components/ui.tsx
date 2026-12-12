@@ -5,8 +5,16 @@ import type { Media, Team } from '@/payload-types'
 
 type MaybeMedia = Media | number | string | null | undefined
 
-export const mediaUrl = (m: MaybeMedia): string | null =>
-  m && typeof m === 'object' && m.url ? m.url : null
+/**
+ * Photos uploaded to the CMS. On the static site a path like /api/media/file/x.jpg
+ * must point at the CMS, unless photos already come from a public R2 address.
+ */
+export const mediaUrl = (m: MaybeMedia): string | null => {
+  const url = m && typeof m === 'object' && m.url ? m.url : null
+  if (!url) return null
+  if (url.startsWith('/') && process.env.NEXT_PUBLIC_CMS_URL) return `${process.env.NEXT_PUBLIC_CMS_URL}${url}`
+  return url
+}
 
 /** A photo that fills its frame. Shows a soft placeholder until a photo is chosen. */
 export function Photo({

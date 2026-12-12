@@ -1,0 +1,11 @@
+// Tiny free Worker that runs Payload's job queue every 10 minutes,
+// so scheduled publish and unpublish happen on time.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "linno-cms-cron",
+  "main": "index.ts",
+  "compatibility_date": "2025-08-15",
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "vars": { "CMS_URL": "https://linno-cms.YOUR-SUBDOMAIN.workers.dev" }
+  // Add the secret with: pnpm wrangler secret put CRON_SECRET --config cron/wrangler.jsonc
+}

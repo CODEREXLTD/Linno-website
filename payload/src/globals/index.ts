@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { anyone, isEditor } from '../access'
 import { linkFields, noteField } from '../fields'
+import { rebuildAfterGlobalChange } from '../utilities/rebuild'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -9,6 +10,7 @@ export const Header: GlobalConfig = {
   admin: { group: 'Website' },
   access: { read: anyone, update: isEditor },
   versions: { drafts: true, max: 20 },
+  hooks: { afterChange: [rebuildAfterGlobalChange] },
   fields: [
     { name: 'logo', type: 'upload', relationTo: 'media', admin: { description: 'Logo for light backgrounds' } },
     {
@@ -32,6 +34,7 @@ export const Footer: GlobalConfig = {
   admin: { group: 'Website' },
   access: { read: anyone, update: isEditor },
   versions: { drafts: true, max: 20 },
+  hooks: { afterChange: [rebuildAfterGlobalChange] },
   fields: [
     { name: 'logo', type: 'upload', relationTo: 'media', admin: { description: 'Logo for dark backgrounds (shown very large)' } },
     noteField(),

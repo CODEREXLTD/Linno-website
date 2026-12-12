@@ -1,0 +1,12 @@
+// The public website: static files only, so it runs on Cloudflare's free plan
+// with no CPU limits and unlimited free requests for static assets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "linno-site",
+  "compatibility_date": "2025-08-15",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

@@ -7,11 +7,8 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { getChrome, isDraft } from '@/lib/data'
 import './styles.css'
 
-// Content changes in the admin show up immediately: every request reads from D1.
-export const dynamic = 'force-dynamic'
-
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'https://linno.io'),
+  metadataBase: new URL(process.env.PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_SERVER_URL || 'https://linno.io'),
   title: { default: 'Linno · Innovation. Fueled by People.', template: '%s · Linno' },
   description:
     'Linno builds WordPress and WooCommerce tools for shop owners, creators and teachers. 30+ people in Dhaka, 50,000+ users in 50+ countries.',

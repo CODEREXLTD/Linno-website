@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "linno-website",
+  "name": "linno-cms",
   "compatibility_date": "2025-08-15",
   "compatibility_flags": [
     // Enable Node.js API
@@ -14,6 +14,13 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
+  },
+  // Public settings for the CMS Worker. Secrets (PAYLOAD_SECRET, PREVIEW_SECRET, CRON_SECRET,
+  // GITHUB_TOKEN) are added with `wrangler secret put`, never written here.
+  "vars": {
+    "PUBLIC_SITE_URL": "https://linno-site.YOUR-SUBDOMAIN.workers.dev",
+    "GITHUB_REPO": "CODEREXLTD/linno-website",
+    "GITHUB_BRANCH": "payload-v3-redesign"
   },
   "d1_databases": [
     {

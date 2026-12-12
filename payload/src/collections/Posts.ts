@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { rebuildAfterChange, rebuildAfterDelete } from '../utilities/rebuild'
+
 import { editorOrOwnPost, hasRole, isLoggedIn, publishedOrLoggedIn } from '../access'
 import { seoFields, slugField } from '../fields'
 import { previewPath } from '../utilities/preview'
@@ -27,6 +29,8 @@ export const Posts: CollectionConfig = {
     maxPerDoc: 30,
   },
   hooks: {
+    afterChange: [rebuildAfterChange],
+    afterDelete: [rebuildAfterDelete],
     beforeChange: [
       ({ req, data, operation }) => {
         if (operation === 'create' && req.user) data.createdBy = req.user.id

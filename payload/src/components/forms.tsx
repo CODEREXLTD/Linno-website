@@ -1,10 +1,25 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useState, type FormEvent } from 'react'
 
-import { sendMessage, subscribe, type FormState } from '@/app/(frontend)/actions'
+/** Where the forms send to: the CMS. Empty means "same site" (when the CMS serves the page). */
+const CMS = process.env.NEXT_PUBLIC_CMS_URL || ''
 
-const initial: FormState = { ok: false }
+type Status = 'idle' | 'sending' | 'done'
+
+async function post(path: string, form: HTMLFormElement): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${CMS}${path}`, {
+      method: 'POST',
+      // A plain form body keeps this a "simple" request, so no CORS preflight is needed.
+      body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>),
+    })
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
+    return res.ok && data.ok ? { ok: true } : { ok: false, error: data.error || 'Something went wrong. Please try again.' }
+  } catch {
+    return { ok: false, error: 'We could not reach the server. Please try again or email enquiry@linno.io.' }
+  }
+}
 
 const Honeypot = () => (
   <div className="hp" aria-hidden="true">
@@ -22,10 +37,22 @@ export function ContactForm({
   successNote?: string | null
   successText?: string | null
 }) {
-  const [state, action, pending] = useActionState(sendMessage, initial)
-  const [dismissed, setDismissed] = useState(false)
+  const [status, setStatus] = useState<Status>('idle')
+  const [error, setError] = useState<string | undefined>()
 
-  if (state.ok && !dismissed) {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setStatus('sending')
+    setError(undefined)
+    const result = await post('/api/messages/send', e.currentTarget)
+    if (result.ok) setStatus('done')
+    else {
+      setStatus('idle')
+      setError(result.error)
+    }
+  }
+
+  if (status === 'done') {
     return (
       <div className="sent" role="status">
         <p className="hand" style={{ fontSize: 40 }}>
@@ -34,7 +61,7 @@ export function ContactForm({
         <p style={{ margin: '10px 0 0', fontSize: 18, lineHeight: 1.6, color: 'var(--muted)' }}>
           {successText || "Your note is with the team. We'll get back to you soon."}
         </p>
-        <button type="button" className="btn btn-outline" style={{ marginTop: 24 }} onClick={() => setDismissed(true)}>
+        <button type="button" className="btn btn-outline" style={{ marginTop: 24 }} onClick={() => setStatus('idle')}>
           Send another
         </button>
       </div>
@@ -42,7 +69,7 @@ export function ContactForm({
   }
 
   return (
-    <form action={(fd) => { setDismissed(false); return action(fd) }}>
+    <form onSubmit={onSubmit}>
       <Honeypot />
       <div className="two">
         <div className="field">
@@ -68,16 +95,17 @@ export function ContactForm({
         <label htmlFor="cf-msg">Message</label>
         <textarea id="cf-msg" name="message" rows={5} placeholder="Tell us a little about what you have in mind" />
       </div>
-      {state.error ? <p className="form-error">{state.error}</p> : null}
-      <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={pending}>
-        {pending ? 'Sending…' : 'Send message'}
+      {error ? <p className="form-error">{error}</p> : null}
+      <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={status === 'sending'}>
+        {status === 'sending' ? 'Sending…' : 'Send message'}
       </button>
     </form>
   )
 }
 
 export function NewsletterForm({ formAction }: { formAction?: string | null }) {
-  const [state, action, pending] = useActionState(subscribe, initial)
+  const [status, setStatus] = useState<Status>('idle')
+  const [error, setError] = useState<string | undefined>()
 
   // If the team connected an external email tool, post straight to it.
   if (formAction) {
@@ -90,7 +118,7 @@ export function NewsletterForm({ formAction }: { formAction?: string | null }) {
     )
   }
 
-  if (state.ok) {
+  if (status === 'done') {
     return (
       <p className="hand" role="status" style={{ fontSize: 34 }}>
         you&apos;re in. talk soon!
@@ -98,15 +126,26 @@ export function NewsletterForm({ formAction }: { formAction?: string | null }) {
     )
   }
 
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setStatus('sending')
+    const result = await post('/api/subscribers/join', e.currentTarget)
+    if (result.ok) setStatus('done')
+    else {
+      setStatus('idle')
+      setError(result.error)
+    }
+  }
+
   return (
-    <form action={action}>
+    <form onSubmit={onSubmit}>
       <Honeypot />
       <label htmlFor="nl-email" className="hp">Email address</label>
       <input id="nl-email" name="email" type="email" placeholder="you@company.com" required />
-      <button type="submit" className="btn btn-dark" disabled={pending}>
-        {pending ? 'One sec…' : 'Subscribe'}
+      <button type="submit" className="btn btn-dark" disabled={status === 'sending'}>
+        {status === 'sending' ? 'One sec…' : 'Subscribe'}
       </button>
-      {state.error ? <p className="form-error" style={{ width: '100%' }}>{state.error}</p> : null}
+      {error ? <p className="form-error" style={{ width: '100%' }}>{error}</p> : null}
     </form>
   )
 }

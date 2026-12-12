@@ -20,7 +20,10 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --env=$CLOUDFLARE_ENV",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts"
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "build:site": "node scripts/build-site.mjs",
+    "deploy:site": "wrangler deploy --config site.wrangler.jsonc",
+    "deploy:cron": "wrangler deploy --config cron/wrangler.jsonc"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.1",

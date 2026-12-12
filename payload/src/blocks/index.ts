@@ -441,7 +441,27 @@ export const ContactSection: Block = {
   ],
 }
 
+/* ---------- General ---------- */
+
+export const TextBlock: Block = {
+  slug: 'text',
+  labels: { singular: 'Text', plural: 'Text' },
+  fields: [
+    { name: 'content', type: 'richText', required: true },
+    {
+      name: 'width',
+      type: 'select',
+      defaultValue: 'narrow',
+      options: [
+        { label: 'Narrow (easy reading)', value: 'narrow' },
+        { label: 'Wide', value: 'wide' },
+      ],
+    },
+  ],
+}
+
 export const pageBlocks: Block[] = [
+  TextBlock,
   HeroPhoto,
   PageIntro,
   InlinePhotoSentence,

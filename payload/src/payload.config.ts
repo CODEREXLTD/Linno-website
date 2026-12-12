@@ -59,7 +59,7 @@ const cloudflareLogger = {
 } as any // Use PayloadLogger type when it's exported
 
 const cloudflare =
-  isCLI || !isProduction
+  isCLI || !isProduction || process.env.USE_LOCAL_BINDINGS
     ? await getCloudflareContextFromWrangler()
     : await getCloudflareContext({ async: true })
 
@@ -103,10 +103,24 @@ export default buildConfig({
   },
   db: sqliteD1Adapter({ binding: cloudflare.env.D1 }),
   logger: isProduction ? cloudflareLogger : undefined,
+  // The public site is a separate static build on another domain; let it call the form endpoints.
+  cors: [process.env.PUBLIC_SITE_URL, process.env.NEXT_PUBLIC_SERVER_URL].filter(Boolean) as string[],
+  csrf: [process.env.PUBLIC_SITE_URL, process.env.NEXT_PUBLIC_SERVER_URL].filter(Boolean) as string[],
+  telemetry: false,
   plugins: [
     r2Storage({
       bucket: cloudflare.env.R2,
-      collections: { media: true },
+      collections: {
+        // With a public R2 address (free, no request limits), photos load straight from R2.
+        // Without one, they are served through this CMS Worker.
+        media: process.env.R2_PUBLIC_URL
+          ? {
+              disablePayloadAccessControl: true,
+              generateFileURL: ({ filename, prefix }) =>
+                [process.env.R2_PUBLIC_URL, prefix, filename].filter(Boolean).join('/'),
+            }
+          : true,
+      },
     }),
   ],
 })
@@ -117,7 +131,8 @@ function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
     ({ getPlatformProxy }) =>
       getPlatformProxy({
         environment: process.env.CLOUDFLARE_ENV,
-        remoteBindings: isProduction,
+        // USE_LOCAL_BINDINGS=1 lets you build against the local database instead of the live one.
+        remoteBindings: isProduction && !process.env.USE_LOCAL_BINDINGS,
       } satisfies GetPlatformProxyOptions),
   )
 }

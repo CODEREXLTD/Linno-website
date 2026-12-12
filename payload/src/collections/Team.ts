@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { rebuildAfterChange, rebuildAfterDelete } from '../utilities/rebuild'
+
 import { anyone, isEditor } from '../access'
 
 export const Team: CollectionConfig = {
@@ -13,6 +15,7 @@ export const Team: CollectionConfig = {
   },
   defaultSort: 'order',
   access: { read: anyone, create: isEditor, update: isEditor, delete: isEditor },
+  hooks: { afterChange: [rebuildAfterChange], afterDelete: [rebuildAfterDelete] },
   fields: [
     {
       type: 'row',

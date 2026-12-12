@@ -1,3 +1,4 @@
+import { RichText } from '@payloadcms/richtext-lexical/react'
 import React from 'react'
 
 import type { Page } from '@/payload-types'
@@ -71,6 +72,14 @@ export function RenderBlocks({ blocks }: { blocks?: Page['layout'] }) {
             return <JournalFeedBlock key={key} block={block} />
           case 'newsletter':
             return <NewsletterBlock key={key} block={block} />
+          case 'text':
+            return (
+              <section key={key} className="wrap" style={{ paddingTop: 40, paddingBottom: 100 }}>
+                <div className="prose" style={{ maxWidth: block.width === 'wide' ? undefined : 760 }}>
+                  <RichText data={block.content} />
+                </div>
+              </section>
+            )
           case 'contactSection':
             return <ContactSectionBlock key={key} block={block} />
           default:

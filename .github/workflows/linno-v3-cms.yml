@@ -1,0 +1,54 @@
+# Linno V3 · deploys the Payload CMS (admin + API) and then rebuilds the public site.
+# Runs only for pushes to the payload-v3-redesign branch, so it never touches master
+# or the existing site. It stays off until the repository variable LINNO_V3_DEPLOY is "true".
+name: Linno V3 · CMS
+
+on:
+  push:
+    branches: [payload-v3-redesign]
+    paths:
+      - 'payload/**'
+      - '!payload/content-version.json'
+      - '.github/workflows/linno-v3-*.yml'
+
+concurrency:
+  group: linno-v3-cms
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.LINNO_V3_DEPLOY == 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: payload
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ENV: ''
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
+      NEXT_PUBLIC_SERVER_URL: ${{ vars.LINNO_V3_CMS_URL }}
+      PUBLIC_SITE_URL: ${{ vars.LINNO_V3_SITE_URL }}
+      R2_PUBLIC_URL: ${{ vars.LINNO_V3_R2_PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: payload/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-workspace
+      - name: Update the database
+        run: pnpm run deploy:database
+      - name: Deploy the CMS Worker
+        run: pnpm run deploy:app
+      - name: Build the public site
+        run: pnpm run build:site
+        env:
+          NEXT_PUBLIC_CMS_URL: ${{ vars.LINNO_V3_CMS_URL }}
+      - name: Deploy the public site
+        run: pnpm run deploy:site
