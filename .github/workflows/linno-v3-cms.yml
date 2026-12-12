@@ -1,6 +1,7 @@
-# Linno V3 · deploys the Payload CMS (admin + API) and then rebuilds the public site.
-# Runs only for pushes to the payload-v3-redesign branch, so it never touches master
-# or the existing site. It stays off until the repository variable LINNO_V3_DEPLOY is "true".
+# Linno V3 · sets up Cloudflare (first run), deploys the Payload CMS, fills it with content,
+# copies the old blog posts and publishes the static website.
+# Runs only for pushes to the payload-v3-redesign branch, so it never touches master or the
+# existing site. It does nothing until the LINNO_V3_* repository secrets are added.
 name: Linno V3 · CMS
 
 on:
@@ -15,21 +16,35 @@ concurrency:
   group: linno-v3-cms
   cancel-in-progress: false
 
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.LINNO_V3_CF_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.LINNO_V3_CF_ACCOUNT_ID }}
+  LINNO_V3_SECRET: ${{ secrets.LINNO_V3_SECRET }}
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: payload/scripts
+      - id: check
+        run: node payload/scripts/cf-setup.mjs check
+
   deploy:
-    if: ${{ vars.LINNO_V3_DEPLOY == 'true' }}
+    needs: check
+    if: ${{ needs.check.outputs.ready == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: payload
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_ENV: ''
-      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
-      PREVIEW_SECRET: ${{ secrets.PREVIEW_SECRET }}
-      NEXT_PUBLIC_SERVER_URL: ${{ vars.LINNO_V3_CMS_URL }}
-      PUBLIC_SITE_URL: ${{ vars.LINNO_V3_SITE_URL }}
+      LINNO_V3_GITHUB_TOKEN: ${{ secrets.LINNO_V3_GITHUB_TOKEN }}
+      LINNO_V3_CMS_URL: ${{ vars.LINNO_V3_CMS_URL }}
+      LINNO_V3_SITE_URL: ${{ vars.LINNO_V3_SITE_URL }}
       R2_PUBLIC_URL: ${{ vars.LINNO_V3_R2_PUBLIC_URL }}
     steps:
       - uses: actions/checkout@v4
@@ -42,20 +57,26 @@ jobs:
           cache: pnpm
           cache-dependency-path: payload/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile --ignore-workspace
+      - name: Set up Cloudflare (database, photo storage, addresses)
+        run: node scripts/cf-setup.mjs prepare
       - name: Update the database
         run: pnpm run deploy:database
       - name: Deploy the CMS Worker
         run: pnpm run deploy:app
+      - name: Deploy the scheduled-publishing Worker
+        run: pnpm run deploy:cron
+      - name: Store the secrets on the Workers
+        run: node scripts/cf-setup.mjs secrets
+      - name: Fill an empty CMS with the V3 content
+        # Skips by itself once pages exist, so editors' changes are never overwritten.
+        run: NODE_ENV=production pnpm run seed
       - name: Copy posts from the old WordPress blog
-        # Turn on with the repository variable LINNO_V3_IMPORT_BLOG = true.
-        # Safe to leave on: posts already imported are skipped.
-        if: ${{ vars.LINNO_V3_IMPORT_BLOG == 'true' }}
+        # On by default. Posts already imported are skipped. Set LINNO_V3_IMPORT_BLOG = false to stop.
+        if: ${{ vars.LINNO_V3_IMPORT_BLOG != 'false' }}
         run: NODE_ENV=production pnpm run import:blog
         env:
           WP_URL: ${{ vars.LINNO_V3_WP_URL || 'https://getin.coderex.co' }}
       - name: Build the public site
         run: pnpm run build:site
-        env:
-          NEXT_PUBLIC_CMS_URL: ${{ vars.LINNO_V3_CMS_URL }}
       - name: Deploy the public site
         run: pnpm run deploy:site

@@ -147,3 +147,23 @@ site.wrangler.jsonc    static site hosting
 cron/                  scheduled-publish cron Worker
 src/seed/              starting content
 ```
+
+## Deploy to Cloudflare from GitHub (recommended)
+
+GitHub Actions does all the work. Add these repository secrets once
+(GitHub → Settings → Secrets and variables → Actions → New repository secret):
+
+| Secret | What to put in it |
+|---|---|
+| `LINNO_V3_CF_TOKEN` | A Cloudflare API token from the "Edit Cloudflare Workers" template, with **D1: Edit** added |
+| `LINNO_V3_CF_ACCOUNT_ID` | Your Cloudflare account ID (Workers & Pages overview, right side) |
+| `LINNO_V3_SECRET` | Any long random string. The CMS secrets are derived from it, so never change it |
+| `LINNO_V3_GITHUB_TOKEN` | Optional. A fine-grained GitHub token with Contents: read and write on this repo, so publishing rebuilds the site |
+
+The next push to `payload-v3-redesign` then creates the D1 database and R2 bucket if missing,
+deploys the CMS and cron Workers, fills an empty CMS with the V3 content, copies the old blog
+posts, and publishes the site. The run summary shows both addresses. Open the CMS `/admin`
+right away and create the first account: it becomes the admin.
+
+Before the first run, open **R2** and **Workers & Pages** once in the Cloudflare dashboard so both
+are switched on. Everything stays on the free plan.

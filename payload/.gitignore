@@ -56,3 +56,4 @@ node_modules/
 /out
 /site-build
 /.build-aside
+.secrets-*.json

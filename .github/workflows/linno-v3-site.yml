@@ -1,7 +1,7 @@
 # Linno V3 · rebuilds the static public site when someone publishes in the CMS.
 # Payload updates payload/content-version.json on this branch after each publish; that push
 # starts this workflow. (GitHub's dispatch and schedule triggers only work on the default
-# branch, which we leave alone.) Off until the repository variable LINNO_V3_DEPLOY is "true".
+# branch, which we leave alone.) Does nothing until the LINNO_V3_* secrets are added.
 name: Linno V3 · Site
 
 on:
@@ -15,21 +15,34 @@ concurrency:
   group: linno-v3-site
   cancel-in-progress: true
 
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.LINNO_V3_CF_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.LINNO_V3_CF_ACCOUNT_ID }}
+  LINNO_V3_SECRET: ${{ secrets.LINNO_V3_SECRET }}
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: payload/scripts
+      - id: check
+        run: node payload/scripts/cf-setup.mjs check
+
   build:
-    if: ${{ vars.LINNO_V3_DEPLOY == 'true' }}
+    needs: check
+    if: ${{ needs.check.outputs.ready == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: payload
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_ENV: ''
-      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
-      NEXT_PUBLIC_SERVER_URL: ${{ vars.LINNO_V3_CMS_URL }}
-      NEXT_PUBLIC_CMS_URL: ${{ vars.LINNO_V3_CMS_URL }}
-      PUBLIC_SITE_URL: ${{ vars.LINNO_V3_SITE_URL }}
+      LINNO_V3_CMS_URL: ${{ vars.LINNO_V3_CMS_URL }}
+      LINNO_V3_SITE_URL: ${{ vars.LINNO_V3_SITE_URL }}
       R2_PUBLIC_URL: ${{ vars.LINNO_V3_R2_PUBLIC_URL }}
     steps:
       - uses: actions/checkout@v4
@@ -42,5 +55,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: payload/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile --ignore-workspace
+      - run: node scripts/cf-setup.mjs prepare
       - run: pnpm run build:site
       - run: pnpm run deploy:site
