@@ -59,7 +59,10 @@ const run = async () => {
     journey2: await upload('linno-journey-image2.webp', 'Building and testing products'),
     journey3: await upload('linno-journey-image3.webp', 'The team learning together'),
     journey4: await upload('linno-journey-image4.webp', 'A planning session at the whiteboard'),
-    lincoln: await upload('lincoln_islam.jpg', 'Md Mazharul Islam (Lincoln), founder of Linno'),
+    lincoln: await upload(
+      path.join(seedAssets, 'lincoln-vivatech-portrait.jpg'),
+      'Md Mazharul Islam (Lincoln), founder of Linno, at VivaTech',
+    ),
     lincolnSpeaking: await upload(
       path.join(seedAssets, 'lincoln-vivatech-speaking.jpg'),
       'Lincoln speaking with a microphone at VivaTech',
@@ -211,7 +214,7 @@ const run = async () => {
           { value: '50k', suffix: '+', caption: 'people using our stuff' },
           { value: '50', suffix: '+', caption: 'countries, and counting' },
           { value: '13', suffix: '+', caption: 'products shipped' },
-          { value: '12', suffix: '+', caption: 'years of chai and code' },
+          { value: '12', suffix: '+', caption: 'years of coffee and code' },
         ],
       },
       {
@@ -258,7 +261,7 @@ const run = async () => {
       {
         blockType: 'pageIntro',
         eyebrow: 'our story',
-        heading: 'Twelve years. One office. *A lot of chai.*',
+        heading: 'Twelve years. One office. *A lot of coffee.*',
         body: 'Linno is a team of makers, designers and developers in Dhaka. This is how a small studio turned into software used in more than 50 countries.',
         layout: 'stacked',
       },
@@ -270,7 +273,7 @@ const run = async () => {
           { year: '2014', title: 'A small studio opens in Dhaka.', body: 'Appsrex starts out building web applications for clients. We learn by doing, and by listening.', image: img.journey1 },
           { year: '2019', title: 'We become CODEREX.', body: 'We build software for American clients, including GE and Hitachi, and start thinking about products of our own.', image: img.journey2 },
           { year: '2020', title: 'All in on products.', body: 'We stop taking client work and build WordPress and WooCommerce tools for the people we kept meeting. WPFunnels LLC follows in 2022.', image: img.journey3 },
-          { year: 'Today', title: "We're Linno.", body: '30+ people, 13+ products and 50,000+ users in 50+ countries. Still one office. Still a lot of chai.', note: "and we're just getting started", image: img.journey4 },
+          { year: 'Today', title: "We're Linno.", body: '30+ people, 13+ products and 50,000+ users in 50+ countries. Still one office. Still a lot of coffee.', note: "and we're just getting started", image: img.journey4 },
         ],
       },
       {
