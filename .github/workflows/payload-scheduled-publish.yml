@@ -1,0 +1,26 @@
+# Runs the Payload job queue every 10 minutes so scheduled publish/unpublish happens on time.
+# Cloudflare Workers don't run background tasks, so something has to call the queue.
+#
+# Setup (GitHub → Settings → Secrets and variables → Actions):
+#   PAYLOAD_SITE_URL  e.g. https://linno.io
+#   PAYLOAD_CRON_SECRET  the same value as CRON_SECRET on the Worker
+name: Payload scheduled publishing
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-queue:
+    runs-on: ubuntu-latest
+    if: ${{ vars.PAYLOAD_SCHEDULE_ENABLED == 'true' }}
+    steps:
+      - name: Run due jobs
+        env:
+          SITE_URL: ${{ secrets.PAYLOAD_SITE_URL }}
+          CRON_SECRET: ${{ secrets.PAYLOAD_CRON_SECRET }}
+        run: |
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${SITE_URL}/api/payload-jobs/run"
