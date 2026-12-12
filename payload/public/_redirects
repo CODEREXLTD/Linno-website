@@ -1,0 +1,5 @@
+# Old blog addresses keep working on the new site.
+/blog /journal/ 301
+/blog/ /journal/ 301
+/blog/:slug /journal/:slug/ 301
+/blog/:slug/ /journal/:slug/ 301

@@ -680,8 +680,16 @@ export interface Post {
    * The address of this item. Use lowercase words joined by dashes.
    */
   slug: string;
-  category?: ('product' | 'engineering' | 'life' | 'growth') | null;
+  category?: ('product' | 'engineering' | 'life' | 'growth' | 'events' | 'wordpress') | null;
   author?: (number | null) | Team;
+  /**
+   * Shown when no team member is picked (e.g. Linno Team)
+   */
+  authorName?: string | null;
+  /**
+   * Where this post lived on the old blog
+   */
+  originalUrl?: string | null;
   featured?: boolean | null;
   readMinutes?: number | null;
   publishedAt?: string | null;
@@ -1354,6 +1362,8 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   category?: T;
   author?: T;
+  authorName?: T;
+  originalUrl?: T;
   featured?: T;
   readMinutes?: T;
   publishedAt?: T;

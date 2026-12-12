@@ -110,6 +110,9 @@ Everything below uses the free plan.
    ```
    Then set `PUBLIC_SITE_URL` in `wrangler.jsonc` to the site's address (step 7).
 6. **Load the starting content into the live database:** `NODE_ENV=production pnpm seed`
+   Then copy every post from the old WordPress blog (getin.coderex.co) into the Journal, images included:
+   `NODE_ENV=production pnpm import:blog`. Run it again any time; posts already copied are skipped.
+   Old `/blog/...` links redirect to the matching `/journal/...` page.
 7. **Deploy the cron Worker:** set `CMS_URL` in `cron/wrangler.jsonc`, then
    ```bash
    pnpm run deploy:cron
@@ -118,6 +121,7 @@ Everything below uses the free plan.
 8. **Turn on the GitHub workflows** (repo Settings → Secrets and variables → Actions):
    - Secrets: `CLOUDFLARE_API_TOKEN` (Workers, D1 and R2 edit), `CLOUDFLARE_ACCOUNT_ID`, `PAYLOAD_SECRET`, `PREVIEW_SECRET`
    - Variables: `LINNO_V3_CMS_URL`, `LINNO_V3_SITE_URL`, optional `LINNO_V3_R2_PUBLIC_URL`, and `LINNO_V3_DEPLOY` = `true`
+   - Optional: `LINNO_V3_IMPORT_BLOG` = `true` to copy old blog posts on each deploy (new ones only)
 
 From then on, code pushed to this branch redeploys the CMS and the site, and every Publish rebuilds the site.
 

@@ -3,10 +3,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { categoryLabel } from '@/components/blocks/journal'
+import { authorName, categoryLabel } from '@/components/blocks/journal'
 import { formatDate, mediaUrl, Photo } from '@/components/ui'
 import { getAllSlugs, getPost } from '@/lib/data'
-import type { Team } from '@/payload-types'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -32,7 +31,6 @@ export default async function PostPage({ params }: Props) {
   const { slug } = await params
   const post = await getPost(slug)
   if (!post) notFound()
-  const author = post.author && typeof post.author === 'object' ? (post.author as Team) : null
 
   return (
     <article className="wrap article">
@@ -48,7 +46,7 @@ export default async function PostPage({ params }: Props) {
         {post.title}
       </h1>
       <p className="meta">
-        {[author?.name, formatDate(post.publishedAt), post.readMinutes ? `${post.readMinutes} min read` : null]
+        {[authorName(post), formatDate(post.publishedAt), post.readMinutes ? `${post.readMinutes} min read` : null]
           .filter(Boolean)
           .join(' · ')}
       </p>

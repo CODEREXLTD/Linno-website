@@ -396,7 +396,7 @@ export const JournalFeed: Block = {
   labels: { singular: 'Journal feed', plural: 'Journal feeds' },
   fields: [
     { name: 'showFeatured', type: 'checkbox', defaultValue: true, label: 'Show the newest featured post large' },
-    { name: 'limit', type: 'number', defaultValue: 8, min: 1, max: 30 },
+    { name: 'limit', type: 'number', defaultValue: 60, min: 1, max: 200 },
   ],
 }
 

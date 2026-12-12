@@ -206,7 +206,7 @@ const run = async () => {
           { kind: 'text', text: 'coaches and teachers' },
           { kind: 'underline', text: 'grow a little every day.' },
         ],
-        note: 'for more than twelve years, from one office in Panthapath',
+        note: 'for more than twelve years, now from our fourth office in Panthapath',
       },
       {
         blockType: 'bigNumbers',
@@ -261,7 +261,7 @@ const run = async () => {
       {
         blockType: 'pageIntro',
         eyebrow: 'our story',
-        heading: 'Twelve years. One office. *A lot of coffee.*',
+        heading: 'Twelve years. Four offices. *A lot of coffee.*',
         body: 'Linno is a team of makers, designers and developers in Dhaka. This is how a small studio turned into software used in more than 50 countries.',
         layout: 'stacked',
       },
@@ -273,7 +273,7 @@ const run = async () => {
           { year: '2014', title: 'A small studio opens in Dhaka.', body: 'Appsrex starts out building web applications for clients. We learn by doing, and by listening.', image: img.journey1 },
           { year: '2019', title: 'We become CODEREX.', body: 'We build software for American clients, including GE and Hitachi, and start thinking about products of our own.', image: img.journey2 },
           { year: '2020', title: 'All in on products.', body: 'We stop taking client work and build WordPress and WooCommerce tools for the people we kept meeting. WPFunnels LLC follows in 2022.', image: img.journey3 },
-          { year: 'Today', title: "We're Linno.", body: '30+ people, 13+ products and 50,000+ users in 50+ countries. Still one office. Still a lot of coffee.', note: "and we're just getting started", image: img.journey4 },
+          { year: 'Today', title: "We're Linno.", body: '30+ people, 13+ products and 50,000+ users in 50+ countries. Four offices later, still a lot of coffee.', note: "and we're just getting started", image: img.journey4 },
         ],
       },
       {
@@ -398,7 +398,7 @@ const run = async () => {
         body: 'The latest from our world and beyond. Product stories, lessons from building a company, and life at the office.',
         layout: 'split',
       },
-      { blockType: 'journalFeed', showFeatured: true, limit: 8 },
+      { blockType: 'journalFeed', showFeatured: true, limit: 60 },
       { blockType: 'newsletter', note: 'no spam, promise', heading: 'One email a month, written by a human.' },
     ],
     'Product stories, lessons from building a company, and life at the Linno office.',

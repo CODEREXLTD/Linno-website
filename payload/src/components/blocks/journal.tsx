@@ -11,9 +11,12 @@ export const categoryLabel: Record<string, string> = {
   engineering: 'Engineering',
   life: 'Life at Linno',
   growth: 'Growth',
+  events: 'Events & community',
+  wordpress: 'WordPress tips',
 }
 
-const authorName = (p: Post) => (p.author && typeof p.author === 'object' ? (p.author as Team).name : null)
+export const authorName = (p: Post) =>
+  p.author && typeof p.author === 'object' ? (p.author as Team).name : p.authorName || null
 const metaLine = (p: Post) =>
   [authorName(p), formatDate(p.publishedAt), p.readMinutes ? `${p.readMinutes} min read` : null].filter(Boolean).join(' · ')
 

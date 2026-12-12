@@ -46,6 +46,13 @@ jobs:
         run: pnpm run deploy:database
       - name: Deploy the CMS Worker
         run: pnpm run deploy:app
+      - name: Copy posts from the old WordPress blog
+        # Turn on with the repository variable LINNO_V3_IMPORT_BLOG = true.
+        # Safe to leave on: posts already imported are skipped.
+        if: ${{ vars.LINNO_V3_IMPORT_BLOG == 'true' }}
+        run: NODE_ENV=production pnpm run import:blog
+        env:
+          WP_URL: ${{ vars.LINNO_V3_WP_URL || 'https://getin.coderex.co' }}
       - name: Build the public site
         run: pnpm run build:site
         env:

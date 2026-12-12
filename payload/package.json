@@ -23,11 +23,13 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
     "build:site": "node scripts/build-site.mjs",
     "deploy:site": "wrangler deploy --config site.wrangler.jsonc",
-    "deploy:cron": "wrangler deploy --config cron/wrangler.jsonc"
+    "deploy:cron": "wrangler deploy --config cron/wrangler.jsonc",
+    "import:blog": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/import-wordpress.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.1",
     "@payloadcms/db-d1-sqlite": "3.95.0",
+    "@payloadcms/live-preview-react": "3.95.0",
     "@payloadcms/next": "3.95.0",
     "@payloadcms/richtext-lexical": "3.95.0",
     "@payloadcms/storage-r2": "3.95.0",
@@ -38,16 +40,17 @@
     "next": "16.4.6",
     "payload": "3.95.0",
     "react": "19.2.9",
-    "react-dom": "19.2.9",
-    "@payloadcms/live-preview-react": "3.95.0"
+    "react-dom": "19.2.9"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "eslint": "^9.16.0",
     "eslint-config-next": "16.4.6",
+    "jsdom": "^26.1.0",
     "prettier": "^3.4.2",
     "tsx": "4.23.15",
     "typescript": "5.7.3",

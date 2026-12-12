@@ -59,9 +59,21 @@ export const Posts: CollectionConfig = {
         { label: 'Engineering', value: 'engineering' },
         { label: 'Life at Linno', value: 'life' },
         { label: 'Growth', value: 'growth' },
+        { label: 'Events & community', value: 'events' },
+        { label: 'WordPress tips', value: 'wordpress' },
       ],
     },
     { name: 'author', type: 'relationship', relationTo: 'team', admin: { position: 'sidebar' } },
+    {
+      name: 'authorName',
+      type: 'text',
+      admin: { position: 'sidebar', description: 'Shown when no team member is picked (e.g. Linno Team)' },
+    },
+    {
+      name: 'originalUrl',
+      type: 'text',
+      admin: { position: 'sidebar', readOnly: true, description: 'Where this post lived on the old blog' },
+    },
     { name: 'featured', type: 'checkbox', admin: { position: 'sidebar' } },
     {
       name: 'readMinutes',
