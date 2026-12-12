@@ -25,12 +25,18 @@ export const Products: CollectionConfig = {
           type: 'select',
           required: true,
           options: [
+            { label: 'Linno', value: 'linno' },
             { label: 'WPFunnels', value: 'wpfunnels' },
             { label: 'RexTheme', value: 'rextheme' },
           ],
         },
         { name: 'order', type: 'number', defaultValue: 100 },
       ],
+    },
+    {
+      name: 'badge',
+      type: 'text',
+      admin: { description: 'Optional small label, e.g. New or Early access' },
     },
     {
       name: 'oneLiner',

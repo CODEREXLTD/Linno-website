@@ -1668,3 +1668,35 @@ a:hover {
     animation: none;
   }
 }
+
+/* ---------- New from Linno ---------- */
+.badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 12px;
+  font-family: var(--font-hand);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--green);
+  color: var(--ink);
+  transform: rotate(-3deg);
+}
+.feature .text .badge {
+  margin: 0 0 14px;
+}
+.showcase.linno .kicker {
+  color: var(--ink);
+}
+.showcase.linno .feature .shot .photo {
+  --tint: var(--tint-peach);
+}
+.showcase.linno .feature:nth-of-type(3n + 2) .shot .photo {
+  --tint: var(--tint-green);
+}
+.showcase.linno .feature:nth-of-type(3n + 3) .shot .photo {
+  --tint: var(--tint-blue);
+}

@@ -311,7 +311,7 @@ export interface Page {
             blockType: 'productIndex';
           }
         | {
-            brand: 'wpfunnels' | 'rextheme';
+            brand: 'linno' | 'wpfunnels' | 'rextheme';
             /**
              * e.g. The WPFunnels family
              */
@@ -738,8 +738,12 @@ export interface User {
 export interface Product {
   id: number;
   name: string;
-  brand: 'wpfunnels' | 'rextheme';
+  brand: 'linno' | 'wpfunnels' | 'rextheme';
   order?: number | null;
+  /**
+   * Optional small label, e.g. New or Early access
+   */
+  badge?: string | null;
   /**
    * Short line for the homepage product list
    */
@@ -1373,6 +1377,7 @@ export interface ProductsSelect<T extends boolean = true> {
   name?: T;
   brand?: T;
   order?: T;
+  badge?: T;
   oneLiner?: T;
   problem?: T;
   description?: T;

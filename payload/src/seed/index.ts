@@ -103,6 +103,9 @@ const run = async () => {
   /* ---------- Products ---------- */
   payload.logger.info('Adding products…')
   const products = [
+    ['LinCoach', 'linno', 'An AI-powered business platform for well-being coaches.', 'the problem: great coaches, busy admin', 'An AI-powered business platform for well-being coaches, so they can spend less time running the business and more time with their clients.', '/contact', 'Talk to us'],
+    ['Linview', 'linno', 'See and share real spaces online, like you are standing in them.', 'the problem: photos aren\'t the whole picture', 'Linview helps businesses show their spaces online in a way that feels like being there, so customers can explore before they visit.', '/contact', 'Talk to us'],
+    ['LinChannel', 'linno', 'Sell on every channel and see where your profit really comes from.', 'the problem: selling everywhere, profit nowhere', 'An AI-assisted multichannel selling platform for WooCommerce and Shopify stores. It connects your sales data, finds where you are losing profit and suggests what to fix, acting only when you approve.', '/contact', 'Join the pilot'],
     ['WPFunnels', 'wpfunnels', 'Turn visitors into buyers with drag-and-drop sales funnels.', "the problem: visitors who don't buy", 'A drag-and-drop funnel builder for WordPress. Landing pages, checkouts, upsells and downsells, with A/B testing and analytics to see what works.', 'https://getwpfunnels.com', 'Visit WPFunnels'],
     ['Mail Mint', 'wpfunnels', 'Email marketing and automation, right inside WordPress.', 'the problem: too much busywork', 'Email marketing and automation for WordPress and WooCommerce. Campaigns, contact management and abandoned-cart flows, without leaving your dashboard.', 'https://getwpfunnels.com', 'Learn more'],
     ['Creator LMS', 'wpfunnels', 'Build and sell online courses your students will finish.', 'the problem: great teachers, clunky tools', 'Build and sell online courses in WordPress, with quizzes, progress tracking, gamification and AI-powered course tools.', 'https://creatorlms.net', 'Visit Creator LMS'],
@@ -115,7 +118,17 @@ const run = async () => {
       collection: 'products',
       overrideAccess: true,
       context,
-      data: { name, brand, oneLiner, problem, description, url, buttonLabel, order: i + 1 },
+      data: {
+        name,
+        brand,
+        oneLiner,
+        problem,
+        description,
+        url,
+        buttonLabel,
+        badge: brand === 'linno' ? 'New' : undefined,
+        order: i + 1,
+      },
     })
   }
 
@@ -176,13 +189,13 @@ const run = async () => {
       {
         blockType: 'inlinePhotoSentence',
         parts: [
-          { kind: 'text', text: 'We make WordPress tools that help' },
+          { kind: 'text', text: 'We make software that helps' },
           { kind: 'photo' },
           { kind: 'text', text: 'shop owners,' },
           { kind: 'photo' },
-          { kind: 'text', text: 'creators and' },
+          { kind: 'text', text: 'creators,' },
           { kind: 'photo' },
-          { kind: 'text', text: 'teachers' },
+          { kind: 'text', text: 'coaches and teachers' },
           { kind: 'underline', text: 'grow a little every day.' },
         ],
         note: 'for more than twelve years, from one office in Panthapath',
@@ -285,16 +298,18 @@ const run = async () => {
       {
         blockType: 'pageIntro',
         eyebrow: 'what we make',
-        heading: 'Six tools. Each one started with a person.',
-        body: 'A shop owner losing sales at checkout. A teacher with no easy way to sell a course. We heard those stories, then built the fix. Together these tools have helped more than 50,000 people.',
+        heading: 'Every tool we make started with a person.',
+        body: 'A coach drowning in admin. A store selling everywhere but unsure where the profit is. A teacher with no easy way to sell a course. We heard those stories, then built the fix. Together our tools have helped more than 50,000 people.',
         layout: 'stacked',
         buttons: [
+          { label: 'New from Linno', url: '#linno-family', style: 'primary' },
           { label: 'WPFunnels: for creators', url: '#wpfunnels-family', style: 'outline' },
           { label: 'RexTheme: for stores', url: '#rextheme-family', style: 'outline' },
         ],
       },
-      { blockType: 'productShowcase', brand: 'wpfunnels', label: 'The WPFunnels family', background: 'white' },
-      { blockType: 'productShowcase', brand: 'rextheme', label: 'The RexTheme family', background: 'paper' },
+      { blockType: 'productShowcase', brand: 'linno', label: 'New from Linno', background: 'white' },
+      { blockType: 'productShowcase', brand: 'wpfunnels', label: 'The WPFunnels family', background: 'paper' },
+      { blockType: 'productShowcase', brand: 'rextheme', label: 'The RexTheme family', background: 'white' },
       {
         blockType: 'helpCTA',
         faces,
@@ -303,7 +318,7 @@ const run = async () => {
         buttons: [{ label: 'Talk to a human', url: '/contact', style: 'dark' }],
       },
     ],
-    'WPFunnels, Mail Mint, Creator LMS, Product Feed Manager, Cart Lift and WPVR.',
+    'LinCoach, Linview, LinChannel, WPFunnels, Mail Mint, Creator LMS, Product Feed Manager, Cart Lift and WPVR.',
   )
 
   await page(

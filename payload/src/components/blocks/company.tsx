@@ -17,7 +17,10 @@ export async function ProductIndexBlock({ block }: { block: B<'productIndex'> })
         {products.map((p, i) => (
           <SmartLink key={p.id} url={block.linkTo || p.url} className="row">
             <span className="num">{String(i + 1).padStart(2, '0')}</span>
-            <span className="row-name">{p.name}</span>
+            <span className="row-name">
+              {p.name}
+              {p.badge ? <span className="badge">{p.badge}</span> : null}
+            </span>
             <span className="desc">{p.oneLiner}</span>
             <span className="arrow" aria-hidden="true">
               →
@@ -42,9 +45,10 @@ export async function ProductShowcaseBlock({ block }: { block: B<'productShowcas
             {p.problem ? <p className="tag">{p.problem}</p> : null}
           </div>
           <div className="text">
+            {p.badge ? <span className="badge">{p.badge}</span> : null}
             <h2>{p.name}</h2>
             <p>{p.description}</p>
-            <SmartLink url={p.url} className={`btn ${block.brand === 'rextheme' ? 'btn-dark' : 'btn-primary'}`}>
+            <SmartLink url={p.url} className={`btn ${block.brand === 'rextheme' ? 'btn-dark' : block.brand === 'linno' ? 'btn-green' : 'btn-primary'}`}>
               {p.buttonLabel || 'Learn more'}
             </SmartLink>
           </div>

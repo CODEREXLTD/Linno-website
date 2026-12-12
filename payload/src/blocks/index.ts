@@ -189,6 +189,7 @@ export const ProductShowcase: Block = {
       type: 'select',
       required: true,
       options: [
+        { label: 'New from Linno', value: 'linno' },
         { label: 'WPFunnels family', value: 'wpfunnels' },
         { label: 'RexTheme family', value: 'rextheme' },
       ],
