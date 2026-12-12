@@ -60,6 +60,11 @@ const run = async () => {
     journey3: await upload('linno-journey-image3.webp', 'The team learning together'),
     journey4: await upload('linno-journey-image4.webp', 'A planning session at the whiteboard'),
     lincoln: await upload('lincoln_islam.jpg', 'Md Mazharul Islam (Lincoln), founder of Linno'),
+    lincolnSpeaking: await upload(
+      path.join(seedAssets, 'lincoln-vivatech-speaking.jpg'),
+      'Lincoln speaking with a microphone at VivaTech',
+    ),
+    lincolnFace: await upload(path.join(seedAssets, 'lincoln-vivatech-face.jpg'), 'Lincoln smiling at VivaTech'),
   }
 
   /* ---------- Team ---------- */
@@ -226,7 +231,7 @@ const run = async () => {
       { blockType: 'productIndex', heading: 'What we make.', note: "each one started with a customer's problem", linkTo: '/products' },
       {
         blockType: 'founderLetter',
-        photo: img.lincoln,
+        photo: img.lincolnSpeaking,
         sticker: "hi, I'm Lincoln",
         eyebrow: 'A letter from our founder',
         lead: 'We started out building software for other companies, including GE and Hitachi. Along the way we kept meeting shop owners, creators and teachers with real problems and no good tools.',
@@ -368,7 +373,7 @@ const run = async () => {
         note: 'based in our Dhaka office',
         emptyText: 'No open roles right now, but we still want to hear from you.',
         portfolio: {
-          photo: img.lincoln,
+          photo: img.lincolnFace,
           note: "don't see your role?",
           text: 'Send your portfolio anyway. Good people always find a place here.',
           label: 'Send your portfolio',
