@@ -1485,3 +1485,186 @@ a:hover {
 .skip:focus {
   left: 12px;
 }
+
+/* ======================================================================
+   Human touches (V4): coloured card mats, hand-drawn motion, hover play.
+   Motion only runs when JavaScript has added .js to <html>, and never
+   for people who ask their system for reduced motion.
+   ====================================================================== */
+
+/* ---------- Coloured card mats around photos ---------- */
+.photo-wall .tile,
+.perks .tile,
+.people .photo,
+.moment .photo,
+.collage .main,
+.collage .side .photo,
+.letter .portrait .photo,
+.post-card .photo,
+.feature .shot .photo {
+  --tint: var(--tint-violet);
+  background: var(--tint);
+  padding: 12px;
+}
+.photo-wall .tile:nth-child(4n + 2),
+.perks .tile:nth-child(4n + 2),
+.people .grid > div:nth-child(4n + 2) .photo,
+.moment:nth-child(4n + 2) .photo,
+.posts .grid > a:nth-child(4n + 2) .photo,
+.collage .side .photo:first-child {
+  --tint: var(--tint-green);
+}
+.photo-wall .tile:nth-child(4n + 3),
+.perks .tile:nth-child(4n + 3),
+.people .grid > div:nth-child(4n + 3) .photo,
+.moment:nth-child(4n + 3) .photo,
+.posts .grid > a:nth-child(4n + 3) .photo,
+.collage .side .photo:last-child {
+  --tint: var(--tint-peach);
+}
+.photo-wall .tile:nth-child(4n + 4),
+.perks .tile:nth-child(4n + 4),
+.people .grid > div:nth-child(4n + 4) .photo,
+.moment:nth-child(4n + 4) .photo,
+.posts .grid > a:nth-child(4n + 4) .photo {
+  --tint: var(--tint-blue);
+}
+.showcase.rextheme .feature .shot .photo {
+  --tint: var(--tint-green);
+}
+.photo-wall .tile > .photo.fill,
+.perks .tile > .photo.fill {
+  inset: 12px;
+  border-radius: 14px;
+  background: transparent;
+  padding: 0;
+}
+.people .photo > img,
+.moment .photo > img,
+.collage .photo > img,
+.letter .portrait .photo > img,
+.post-card .photo > img,
+.feature .shot .photo > img,
+.photo-wall .tile .photo > img,
+.perks .tile .photo > img {
+  border-radius: 14px;
+}
+.photo-wall .tile .sticker {
+  left: 24px;
+  bottom: 24px;
+}
+.perks .tile .label {
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  border-radius: 0 0 14px 14px;
+}
+
+/* ---------- Hover play ---------- */
+.photo-wall .tile,
+.perks .tile,
+.people .photo,
+.moment .photo,
+.post-card .photo,
+.collage .photo,
+.letter .portrait,
+.feature .shot {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
+}
+.photo-wall .tile:hover,
+.perks .tile:hover,
+.people .grid > div:hover .photo,
+.post-card:hover .photo,
+.collage .photo:hover {
+  transform: rotate(-1.5deg) scale(1.02);
+  box-shadow: 0 22px 40px -24px rgba(11, 11, 53, 0.45);
+}
+.photo-wall .tile:nth-child(even):hover,
+.perks .tile:nth-child(even):hover,
+.people .grid > div:nth-child(even):hover .photo,
+.posts .grid > a:nth-child(even):hover .photo {
+  transform: rotate(1.5deg) scale(1.02);
+}
+.moment:hover .photo,
+.feature:hover .shot {
+  transform: rotate(-1deg);
+}
+.letter .portrait:hover {
+  transform: rotate(1deg);
+}
+.photo-wall .tile:hover .sticker,
+.feature:hover .shot .tag,
+.letter .portrait:hover .badge,
+.people .grid > div:hover .name {
+  animation: wiggle 0.6s ease-in-out;
+}
+.people .name {
+  display: inline-block;
+}
+@keyframes wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -5deg; }
+  50% { rotate: 4deg; }
+  75% { rotate: -2deg; }
+}
+
+/* ---------- Reveal on scroll ---------- */
+.js .reveal {
+  opacity: 0;
+  translate: 0 28px;
+  transition: opacity 0.7s ease, translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--delay, 0s);
+}
+.js .reveal.in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------- Handwriting draws itself ---------- */
+.js .hand.write {
+  clip-path: inset(-30% 100% -30% -2%);
+  transition: clip-path 1.3s cubic-bezier(0.45, 0.05, 0.35, 1);
+  transition-delay: calc(var(--delay, 0s) + 0.25s);
+}
+.js .hand.write.in {
+  clip-path: inset(-30% -4% -30% -2%);
+}
+.js svg.draw path {
+  stroke-dasharray: var(--len, 1000);
+  stroke-dashoffset: var(--len, 1000);
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.45, 0.05, 0.35, 1) 0.4s;
+}
+.js svg.draw.in path {
+  stroke-dashoffset: 0;
+}
+.js svg.draw.in path + path {
+  transition-delay: 1.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal,
+  .js .hand.write,
+  .js svg.draw path {
+    opacity: 1 !important;
+    translate: none !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+  .photo-wall .tile:hover,
+  .perks .tile:hover,
+  .people .grid > div:hover .photo,
+  .post-card:hover .photo,
+  .collage .photo:hover,
+  .moment:hover .photo,
+  .feature:hover .shot,
+  .letter .portrait:hover {
+    transform: none;
+  }
+  .photo-wall .tile:hover .sticker,
+  .feature:hover .shot .tag,
+  .letter .portrait:hover .badge,
+  .people .grid > div:hover .name {
+    animation: none;
+  }
+}

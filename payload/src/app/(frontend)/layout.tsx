@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import React from 'react'
 
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { Motion } from '@/components/Motion'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { getChrome, isDraft } from '@/lib/data'
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteHeader data={header} />
         <main id="main">{children}</main>
         <SiteFooter data={footer} />
+        <Motion />
         {draft ? (
           <>
             <LivePreviewListener />
