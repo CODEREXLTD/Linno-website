@@ -80,6 +80,7 @@ const run = async () => {
     status?: string
   }[]
   const teamIds: Record<string, number> = {}
+  const facesIds: number[] = []
   for (const [i, m] of teamJson.entries()) {
     const photoFile = m.image?.replace('/images/', '')
     const photo =
@@ -105,6 +106,7 @@ const run = async () => {
       },
     })
     teamIds[m.name] = doc.id
+    if (photo && m.name !== 'Lincoln Islam') facesIds.push(doc.id)
   }
   const faces = Object.values(teamIds).slice(1, 4)
 
@@ -184,15 +186,37 @@ const run = async () => {
     'home',
     [
       {
-        blockType: 'heroPhoto',
-        image: img.teamWhole,
-        pointerNote: "that's us!",
-        heading: '30+ people in Dhaka, building software for 50,000 businesses.',
-        height: 'tall',
+        blockType: 'heroCollage',
+        showClock: true,
+        eyebrow: "psst, we're real people",
+        heading: "We're 30+ *humans* building software for 50,000 businesses.",
+        body: 'From our fourth office in Dhaka we make WordPress and SaaS products like WPFunnels, Mail Mint and LinCoach, used in more than 50 countries.',
         buttons: [
           { label: 'See what we make', url: '/products', style: 'primary' },
           { label: 'Meet the team', url: '/about', style: 'outline' },
         ],
+        photos: [
+          { image: img.teamWhole, caption: 'the whole crew', mat: 'white' },
+          { image: img.standup, caption: 'standup', mat: 'blue' },
+          { image: img.vr, caption: 'testing in VR', mat: 'green' },
+          { image: img.learningCircle, caption: 'learning circle', mat: 'violet' },
+          { image: img.cake, caption: 'cake, again', mat: 'peach' },
+          { image: img.lunch, caption: 'lunch time', mat: 'indigo' },
+        ],
+        pointerNote: "that's us!",
+        faces: facesIds.slice(0, 6),
+        facesNote: 'say hi, we read every email',
+        ticker: [
+          'LinCoach',
+          'Linview',
+          'LinChannel',
+          'WPFunnels',
+          'Mail Mint',
+          'Creator LMS',
+          'Product Feed Manager',
+          'Cart Lift',
+          'WPVR',
+        ].map((text) => ({ text })),
       },
       {
         blockType: 'inlinePhotoSentence',

@@ -16,6 +16,7 @@ import {
 } from './company'
 import {
   BigNumbersBlock,
+  HeroCollageBlock,
   HeroPhotoBlock,
   InlinePhotoSentenceBlock,
   PageIntroBlock,
@@ -36,6 +37,8 @@ export function RenderBlocks({ blocks }: { blocks?: Page['layout'] }) {
         switch (block.blockType) {
           case 'heroPhoto':
             return <HeroPhotoBlock key={key} block={block} />
+          case 'heroCollage':
+            return <HeroCollageBlock key={key} block={block} />
           case 'pageIntro':
             return <PageIntroBlock key={key} block={block} isFirst={i === 0} />
           case 'inlinePhotoSentence':

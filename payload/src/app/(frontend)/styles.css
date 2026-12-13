@@ -351,7 +351,7 @@ a:hover {
   top: 64px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   pointer-events: none;
 }
 .pointer .hand {
@@ -1621,6 +1621,340 @@ a:hover {
 }
 
 /* ---------- Handwriting draws itself ---------- */
+/* ---------- V8 · Hero collage ---------- */
+.hero-collage {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+  padding-top: 56px;
+}
+.hc-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(11, 11, 53, 0.09) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.hc-bg::after {
+  content: '';
+  position: absolute;
+  width: 640px;
+  height: 640px;
+  right: -120px;
+  top: 40px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #3433fe 56.73%, #0df26b);
+  filter: blur(120px);
+  opacity: 0.28;
+}
+.hc-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  min-height: min(760px, calc(100vh - 140px));
+  padding-bottom: 72px;
+}
+.hc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 999px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  box-shadow: 0 6px 20px -12px rgba(14, 14, 61, 0.35);
+}
+.hc-status .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(13, 242, 107, 0.6);
+  animation: hc-pulse 2s infinite;
+}
+@keyframes hc-pulse {
+  70% { box-shadow: 0 0 0 9px rgba(13, 242, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(13, 242, 107, 0); }
+}
+.hc-eyebrow {
+  font-size: 34px;
+  margin-bottom: 6px;
+}
+.hc-title {
+  font-size: clamp(44px, 5.5vw, 82px);
+  line-height: 1;
+  margin: 0;
+  color: var(--ink);
+}
+.circled {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.12em;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.circled svg {
+  position: absolute;
+  left: -7%;
+  top: -14%;
+  width: 114%;
+  height: 132%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hc-body {
+  max-width: 520px;
+  margin: 26px 0 0;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.hero-collage .btn-row {
+  margin-top: 32px;
+}
+.hc-faces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 36px;
+}
+.hc-faces .hand {
+  white-space: nowrap;
+  font-size: 26px;
+  color: var(--muted);
+  transform: rotate(-2deg);
+}
+
+/* The photo stack */
+.hc-stack {
+  position: relative;
+  height: 580px;
+  --mx: 0;
+  --my: 0;
+}
+.polaroid {
+  --x: 0%;
+  --y: 0%;
+  --w: 34%;
+  --r: 0deg;
+  --depth: 1;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  margin: 0;
+  padding: 10px 10px 0;
+  border-radius: 6px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(14, 14, 61, 0.12), 0 22px 40px -18px rgba(14, 14, 61, 0.45);
+  rotate: var(--r);
+  translate: calc(var(--mx) * var(--depth) * 14px) calc(var(--my) * var(--depth) * 12px);
+  transition: rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s;
+  z-index: 2;
+}
+.polaroid .fill {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.polaroid .fill img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.polaroid figcaption {
+  font-size: 24px;
+  text-align: center;
+  padding: 6px 4px 8px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.polaroid.main {
+  --x: 18%;
+  --y: 13%;
+  --w: 60%;
+  --r: -2deg;
+  --depth: 0.6;
+  padding: 14px 14px 0;
+  z-index: 3;
+}
+.polaroid.main .fill {
+  aspect-ratio: 4 / 3;
+}
+.polaroid.main figcaption {
+  font-size: 30px;
+}
+.polaroid:nth-child(2) { --x: 0%; --y: 2%; --w: 31%; --r: -8deg; --depth: 1.8; z-index: 4; }
+.polaroid:nth-child(3) { --x: 70%; --y: 2%; --w: 29%; --r: 7deg; --depth: 2.4; z-index: 4; }
+.polaroid:nth-child(4) { --x: 2%; --y: 60%; --w: 30%; --r: 6deg; --depth: 2.1; z-index: 4; }
+.polaroid:nth-child(5) { --x: 68%; --y: 58%; --w: 32%; --r: -5deg; --depth: 1.6; z-index: 4; }
+.polaroid:nth-child(6) { --x: 38%; --y: 70%; --w: 28%; --r: 3deg; --depth: 2.8; z-index: 5; }
+.polaroid:hover {
+  rotate: 0deg;
+  scale: 1.06;
+  z-index: 9;
+  box-shadow: 0 2px 4px rgba(14, 14, 61, 0.12), 0 36px 60px -20px rgba(14, 14, 61, 0.55);
+}
+/* Coloured mats, as on the rest of the site */
+.polaroid.mat-blue { background: var(--blue); }
+.polaroid.mat-blue figcaption { color: var(--white); }
+.polaroid.mat-green { background: var(--green); }
+.polaroid.mat-violet { background: var(--tint-violet); }
+.polaroid.mat-peach { background: var(--tint-peach); }
+.polaroid.mat-indigo { background: var(--indigo); }
+.polaroid.mat-indigo figcaption { color: var(--green); }
+
+.polaroid:not(.main) figcaption {
+  font-size: 21px;
+}
+.hc-pointer {
+  position: absolute;
+  left: 36%;
+  top: -7%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.hc-pointer .hand {
+  font-size: 34px;
+  transform: rotate(6deg);
+  background: var(--paper);
+  padding: 0 8px;
+  border-radius: 8px;
+}
+.hc-pointer svg {
+  width: 52px;
+  height: 52px;
+  margin-top: -4px;
+  transform: rotate(-18deg);
+}
+
+/* Entrance: the photos get dealt onto the table one by one */
+.js .hero-collage .polaroid {
+  opacity: 0;
+  transform: translate(-30px, 60px) rotate(-10deg) scale(0.9);
+}
+.js .hero-collage.in .polaroid {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease calc(var(--i) * 0.11s + 0.15s),
+    transform 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) calc(var(--i) * 0.11s + 0.15s),
+    rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s;
+}
+.js .hero-collage .hc-copy > * {
+  opacity: 0;
+  translate: 0 24px;
+}
+.js .hero-collage.in .hc-copy > * {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.7s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.js .hero-collage.in .hc-copy > :nth-child(2) { transition-delay: 0.08s; }
+.js .hero-collage.in .hc-copy > :nth-child(3) { transition-delay: 0.16s; }
+.js .hero-collage.in .hc-copy > :nth-child(4) { transition-delay: 0.26s; }
+.js .hero-collage.in .hc-copy > :nth-child(5) { transition-delay: 0.36s; }
+.js .hero-collage.in .hc-copy > :nth-child(6) { transition-delay: 0.46s; }
+.js .hero-collage .circled svg path {
+  transition-delay: 0.9s;
+}
+
+/* The scrolling strip */
+.hc-ticker {
+  position: relative;
+  background: var(--indigo);
+  color: var(--white);
+  overflow: hidden;
+  padding: 18px 0;
+  rotate: -1.2deg;
+  margin: 0 -20px -6px;
+}
+.hc-ticker .track {
+  display: flex;
+  width: max-content;
+  animation: hc-marquee 38s linear infinite;
+}
+.hc-ticker:hover .track {
+  animation-play-state: paused;
+}
+.hc-ticker .run {
+  display: flex;
+}
+.hc-ticker .run > span {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+.hc-ticker i {
+  font-style: normal;
+  color: var(--green);
+  margin: 0 28px;
+}
+@keyframes hc-marquee {
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 1000px) {
+  .hc-grid {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 24px;
+  }
+  .hc-stack {
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 640px) {
+  .hero-collage { padding-top: 28px; }
+  .hc-bg::after { width: 320px; height: 320px; right: -140px; top: 55%; opacity: 0.2; }
+  .hc-eyebrow { font-size: 28px; }
+  .hc-body { font-size: 17px; }
+  .polaroid { padding: 6px 6px 0; }
+  .polaroid.main { padding: 8px 8px 0; }
+  .polaroid figcaption { font-size: 18px; padding: 4px 2px 5px; }
+  .polaroid.main figcaption { font-size: 22px; }
+  .polaroid:nth-child(6) { display: none; }
+  .hc-pointer .hand { font-size: 26px; }
+  .hc-pointer { top: -9%; left: 34%; }
+  .hc-pointer svg { width: 36px; height: 36px; }
+  .polaroid:not(.main) figcaption { font-size: 16px; }
+  .hc-ticker .run > span { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-ticker .track { animation: none; }
+  .hc-status .dot { animation: none; }
+  .js .hero-collage .polaroid,
+  .js .hero-collage .hc-copy > * {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}
+
 .js .hand.write {
   clip-path: inset(-30% 100% -30% -2%);
   transition: clip-path 1.3s cubic-bezier(0.45, 0.05, 0.35, 1);

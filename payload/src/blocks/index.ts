@@ -51,6 +51,72 @@ export const HeroPhoto: Block = {
   ],
 }
 
+export const HeroCollage: Block = {
+  slug: 'heroCollage',
+  labels: { singular: 'Hero collage', plural: 'Hero collages' },
+  fields: [
+    {
+      name: 'showClock',
+      type: 'checkbox',
+      defaultValue: true,
+      label: 'Show the live "right now in Dhaka" line',
+    },
+    noteField('eyebrow', 'Handwritten line above the heading'),
+    {
+      ...heading(),
+      admin: {
+        rows: 2,
+        description: 'Wrap one word in *stars* to circle it by hand, like: We are 30+ *humans* building software.',
+      },
+    },
+    { name: 'body', type: 'textarea' },
+    buttonsField(),
+    {
+      name: 'photos',
+      type: 'array',
+      minRows: 3,
+      maxRows: 6,
+      admin: { description: 'Polaroids on the right. The first one is the big one in the middle.' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            image('image', true),
+            { name: 'caption', type: 'text', admin: { description: 'Handwritten under the photo' } },
+            {
+              name: 'mat',
+              type: 'select',
+              defaultValue: 'white',
+              options: [
+                { label: 'White', value: 'white' },
+                { label: 'Blue', value: 'blue' },
+                { label: 'Green', value: 'green' },
+                { label: 'Violet', value: 'violet' },
+                { label: 'Peach', value: 'peach' },
+                { label: 'Indigo', value: 'indigo' },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    noteField('pointerNote', 'Handwritten pointer to the big photo (e.g. "that\'s us!")'),
+    {
+      type: 'row',
+      fields: [
+        { name: 'faces', type: 'relationship', relationTo: 'team', hasMany: true, admin: { description: 'Small round faces under the buttons' } },
+        noteField('facesNote', 'Handwritten line next to the faces'),
+      ],
+    },
+    {
+      name: 'ticker',
+      type: 'array',
+      admin: { description: 'Words that scroll along the bottom. Leave empty to hide the strip.' },
+      fields: [{ name: 'text', type: 'text', required: true }],
+    },
+  ],
+}
+
 export const PageIntro: Block = {
   slug: 'pageIntro',
   labels: { singular: 'Page intro', plural: 'Page intros' },
@@ -464,6 +530,7 @@ export const TextBlock: Block = {
 export const pageBlocks: Block[] = [
   TextBlock,
   HeroPhoto,
+  HeroCollage,
   PageIntro,
   InlinePhotoSentence,
   BigNumbers,

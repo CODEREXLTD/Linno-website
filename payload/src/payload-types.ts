@@ -218,6 +218,67 @@ export interface Page {
             blockType: 'heroPhoto';
           }
         | {
+            showClock?: boolean | null;
+            /**
+             * Shown in handwriting. Keep it short and casual.
+             */
+            eyebrow?: string | null;
+            /**
+             * Wrap one word in *stars* to circle it by hand, like: We are 30+ *humans* building software.
+             */
+            heading: string;
+            body?: string | null;
+            buttons?:
+              | {
+                  label: string;
+                  /**
+                   * A page path like /careers, or a full https:// link
+                   */
+                  url: string;
+                  style?: ('primary' | 'outline' | 'green' | 'dark') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Polaroids on the right. The first one is the big one in the middle.
+             */
+            photos?:
+              | {
+                  image: number | Media;
+                  /**
+                   * Handwritten under the photo
+                   */
+                  caption?: string | null;
+                  mat?: ('white' | 'blue' | 'green' | 'violet' | 'peach' | 'indigo') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Shown in handwriting. Keep it short and casual.
+             */
+            pointerNote?: string | null;
+            /**
+             * Small round faces under the buttons
+             */
+            faces?: (number | Team)[] | null;
+            /**
+             * Shown in handwriting. Keep it short and casual.
+             */
+            facesNote?: string | null;
+            /**
+             * Words that scroll along the bottom. Leave empty to hide the strip.
+             */
+            ticker?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heroCollage';
+          }
+        | {
             /**
              * Shown in handwriting. Keep it short and casual.
              */
@@ -1048,6 +1109,41 @@ export interface PagesSelect<T extends boolean = true> {
                   };
               pointerNote?: T;
               height?: T;
+              id?: T;
+              blockName?: T;
+            };
+        heroCollage?:
+          | T
+          | {
+              showClock?: T;
+              eyebrow?: T;
+              heading?: T;
+              body?: T;
+              buttons?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    style?: T;
+                    id?: T;
+                  };
+              photos?:
+                | T
+                | {
+                    image?: T;
+                    caption?: T;
+                    mat?: T;
+                    id?: T;
+                  };
+              pointerNote?: T;
+              faces?: T;
+              facesNote?: T;
+              ticker?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };
